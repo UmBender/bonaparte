@@ -1,0 +1,6 @@
+# Every notebook is paired: notebooks/NN_slug.py (percent format, versioned)
+# and notebooks/NN_slug.ipynb (outputs, git-ignored). Open either one in
+# JupyterLab (`make lab`) or VS Code; jupytext keeps both in sync on save.
+formats = "ipynb,py:percent"
+notebook_metadata_filter = "-all"
+cell_metadata_filter = "-all"

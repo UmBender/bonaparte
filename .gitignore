@@ -1,0 +1,35 @@
+# Obsidian vault settings and state
+docs/.obsidian/
+docs/.trash/
+
+# Python, uv and tools
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+build/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Notebooks: only the jupytext .py is versioned (ADR-0004)
+*.ipynb
+.ipynb_checkpoints/
+
+# Local data: raw dataset, API cache, corpus (ADR-0002); never in git
+/data/
+/.bonaparte/
+
+# Environment files may hold secrets
+.env
+.env.*
+
+# Unattended batch runs (skill batch-tasks): plan, state, logs
+/.batch/
+/.batch-*/
+/.agents/
