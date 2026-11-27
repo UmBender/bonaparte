@@ -1,5 +1,7 @@
+import os
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -29,3 +31,34 @@ def test_cli_given_python_module_entry_runs_the_command() -> None:
         check=True,
     )
     assert result.stdout.strip() == f"bonaparte {__version__}"
+
+
+def test_cli_paths_given_data_dir_flag_prints_layout(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = tmp_path / "data"
+    assert main(["paths", "--data-dir", str(root)]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert [line.split() for line in lines] == [
+        ["root", str(root)],
+        ["raw/hf", str(root / "raw" / "hf")],
+        ["raw/cf", str(root / "raw" / "cf")],
+        ["corpus", str(root / "corpus")],
+        ["cache", str(root / "cache")],
+    ]
+    assert not root.exists()
+
+
+def test_cli_paths_given_env_var_prints_layout_in_subprocess(tmp_path: Path) -> None:
+    root = tmp_path / "data"
+    result = subprocess.run(
+        [sys.executable, "-m", "bonaparte", "paths"],
+        capture_output=True,
+        text=True,
+        check=True,
+        env={**os.environ, "BONAPARTE_DATA": str(root)},
+    )
+    first, *rest = result.stdout.splitlines()
+    assert first.split() == ["root", str(root)]
+    assert [line.split()[0] for line in rest] == ["raw/hf", "raw/cf", "corpus", "cache"]
+    assert not root.exists()
