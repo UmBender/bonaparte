@@ -126,3 +126,12 @@ def test_read_manifest_given_unknown_format_raises(tmp_path: Path) -> None:
     path.write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(ValueError, match="format"):
         read_manifest(path)
+
+
+def test_write_manifest_given_replace_failure_removes_temp(tmp_path: Path) -> None:
+    target = tmp_path / "manifest.json"
+    target.mkdir()
+    with pytest.raises(IsADirectoryError):
+        write_manifest(target, sample_manifest())
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["manifest.json"]
+    assert target.is_dir()
