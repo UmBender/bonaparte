@@ -1,10 +1,11 @@
 """The `bonaparte` command. Subcommands are registered in `build_parser`."""
 
 import argparse
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from bonaparte import __version__
+from bonaparte.core.paths import DataDir
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -21,11 +22,18 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def run_paths(args: argparse.Namespace) -> int:
-    raise NotImplementedError("todo")
+    layout = DataDir.resolve(args.data_dir).layout()
+    width = max(len(name) for name in layout)
+    for name, path in layout.items():
+        print(f"{name:<{width}}  {path}")
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
-    parser.parse_args(argv)
-    parser.print_help()
-    return 0
+    args = parser.parse_args(argv)
+    if args.command is None:
+        parser.print_help()
+        return 0
+    handler: Callable[[argparse.Namespace], int] = args.handler
+    return handler(args)

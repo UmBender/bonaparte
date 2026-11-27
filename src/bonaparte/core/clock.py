@@ -1,6 +1,6 @@
 """The only source of time. Everything else receives a `Clock` injected."""
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Protocol
 
 
@@ -10,31 +10,39 @@ class Clock(Protocol):
         ...
 
 
+def _as_utc(at: datetime) -> datetime:
+    if at.tzinfo is None or at.utcoffset() is None:
+        raise ValueError(f"datetime without timezone: {at.isoformat()}")
+    return at.astimezone(UTC)
+
+
 class SystemClock:
     """Reads the real clock. The only place in `src/` allowed to."""
 
     def now(self) -> datetime:
-        raise NotImplementedError("todo")
+        return datetime.now(UTC)
 
 
 class FixedClock:
     """Always returns the same instant."""
 
     def __init__(self, at: datetime) -> None:
-        raise NotImplementedError("todo")
+        self._at = _as_utc(at)
 
     def now(self) -> datetime:
-        raise NotImplementedError("todo")
+        return self._at
 
 
 class ManualClock:
     """Starts at an instant and moves only when told to."""
 
     def __init__(self, start: datetime) -> None:
-        raise NotImplementedError("todo")
+        self._now = _as_utc(start)
 
     def now(self) -> datetime:
-        raise NotImplementedError("todo")
+        return self._now
 
     def advance(self, delta: timedelta) -> None:
-        raise NotImplementedError("todo")
+        if delta < timedelta(0):
+            raise ValueError(f"cannot advance a clock by a negative delta: {delta}")
+        self._now += delta
