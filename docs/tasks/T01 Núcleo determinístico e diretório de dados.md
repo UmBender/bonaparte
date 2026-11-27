@@ -1,7 +1,7 @@
 ---
 id: T01
 title: Núcleo determinístico e diretório de dados
-status: in-progress
+status: review
 wave: 0
 branch: task/T01-deterministic-core
 depends_on: []
@@ -54,14 +54,15 @@ Os testes citados ficam em `tests/core/` e `tests/test_cli.py`.
   - O `fork` deriva a seed filha de `sha256(seed, label)`, estável entre
     processos e versões do Python (não usa `hash()`), e não consome o
     estado do pai.
-  - `random.py` é o outro único arquivo com aleatoriedade real.
+  - `rng.py` é o outro único arquivo com aleatoriedade real.
 
   Testes: `test_rng_given_seed_exposes_it`,
   `test_rng_given_known_seed_matches_recorded_draws`,
   `test_rng_fork_given_known_seed_and_label_matches_recorded_seed`,
   `test_rng_fork_given_different_labels_gives_different_streams`,
   `test_rng_shuffle_given_list_permutes_in_place`,
-  `test_rng_sample_given_k_returns_distinct_members`; propriedades
+  `test_rng_sample_given_k_returns_distinct_members`,
+  `test_rng_choice_given_sequence_returns_a_member`; propriedades
   `test_rng_given_same_seed_gives_same_sequence`,
   `test_rng_fork_given_same_seed_and_label_gives_same_sequence`,
   `test_rng_fork_given_parent_draws_is_unaffected`,
@@ -112,6 +113,7 @@ Os testes citados ficam em `tests/core/` e `tests/test_cli.py`.
   `test_git_commit_given_missing_git_returns_unknown`,
   `test_write_manifest_given_path_writes_sorted_json_with_format`,
   `test_write_manifest_given_failure_keeps_old_file_and_no_temp`,
+  `test_write_manifest_given_replace_failure_removes_temp`,
   `test_read_manifest_given_unknown_format_raises`; propriedade
   `test_manifest_given_write_then_read_returns_same_manifest`.
 - **AC-5** — `bonaparte paths [--data-dir DIR]` imprime a raiz resolvida e
@@ -134,12 +136,12 @@ Os testes citados ficam em `tests/core/` e `tests/test_cli.py`.
 
 ## Subtasks (one commit each)
 
-- [ ] spec — `docs(T01): specify deterministic core acceptance criteria`
-- [ ] tests — `test(T01): add failing tests for clock, rng, paths and manifest`
-- [ ] models — `feat(T01): add core interfaces`
-- [ ] behaviour — `feat(T01): implement clock, rng, data dir and manifest`
-- [ ] quality — `chore(T01): pass lint, format and coverage ratchet`
-- [ ] docs — `docs(T01): record deterministic core log`
+- [x] spec — `docs(T01): specify deterministic core acceptance criteria`
+- [x] tests — `test(T01): add failing tests for clock, rng, paths and manifest`
+- [x] models — `feat(T01): add core interfaces`
+- [x] behaviour — `feat(T01): implement clock, rng, data dir and manifest`
+- [x] quality — `chore(T01): pass lint, format and coverage ratchet`
+- [x] docs — `docs(T01): record deterministic core log`
 
 ## Notas para o batch
 
@@ -149,3 +151,32 @@ Os testes citados ficam em `tests/core/` e `tests/test_cli.py`.
   seguinte.
 
 ## Log
+
+### 2026-11-26 — implementação
+
+- Branch `task/T01-deterministic-core`, um commit por passo do fluxo.
+- **ADR novo:** [[ADR-T01-1 Run manifest format]] (JSON ordenado com
+  `format: 1`, entradas relativas a uma base, commit via `git rev-parse`,
+  gravação atômica).
+- **Desvios do rascunho:**
+  - `DataDir.resolve` recebe `env` e `home` injetáveis, para os testes
+    não lerem o ambiente real. `BONAPARTE_DATA` vazia conta como ausente e
+    `XDG_DATA_HOME` relativo é ignorado, como manda o XDG.
+  - `layout()` lista as pastas sem criá-las; só os acessores criam. Assim
+    `bonaparte paths` não escreve nada no disco.
+  - A versão do corpus é validada (`v<N>`, N ≥ 1), para `corpus("..")`
+    não sair da raiz.
+  - Os caminhos das entradas no manifesto são relativos a `base`, para não
+    vazar o `$HOME` do dono num manifesto versionado (ADR-0003).
+  - `bonaparte paths` ganhou `--data-dir`, que é o "argumento explícito"
+    do AC-3 no CLI.
+- **Testes fora do rascunho:** `test_rng_choice_given_sequence_returns_a_member`
+  (entrou com os testes vermelhos) e
+  `test_write_manifest_given_replace_failure_removes_temp` (entrou no
+  passo de qualidade, quando a cobertura apontou a limpeza do temporário
+  sem teste). Os dois estão citados no Spec.
+- **Correções no Spec:** "`random.py`" virou "`rng.py`" no AC-2.
+- **Gates no último commit:** `make check` verde (59 testes);
+  `make coverage` 100% (`fail_under = 100`, sem mudança); `make fuzz`:
+  verde (59 testes, 20 mil exemplos, 3 min 24 s).
+

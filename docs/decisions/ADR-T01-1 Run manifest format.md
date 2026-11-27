@@ -22,7 +22,8 @@ Todo corpus, produto e número de relatório precisa dizer de onde veio:
 versão do código, seed, data e as entradas exatas. Os manifestos de
 produto vão para o git (ADR-0005), então não podem levar caminhos da
 máquina do dono, como `/home/<usuário>/...` (ADR-0003). E um manifesto
-lido pela metade, depois de um processo interrompido, pior que nenhum.
+lido pela metade, depois de um processo interrompido, é pior que
+nenhum.
 
 ## Decision
 
