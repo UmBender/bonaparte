@@ -142,8 +142,8 @@ After=network-online.target
 
 [Service]
 Type=simple
-WorkingDirectory=%h/repos/bonaparte
-ExecStart=%h/repos/bonaparte/.claude/skills/batch-tasks/batch.sh run
+WorkingDirectory=%h/repos/org/bonaparte
+ExecStart=%h/repos/org/bonaparte/.claude/skills/batch-tasks/batch.sh run
 
 [Install]
 WantedBy=default.target
